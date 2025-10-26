@@ -1,4 +1,4 @@
-# AI Deal Checker Backend API
+# DocMitra Backend API
 
 A FastAPI-based backend service that provides AI-powered financial document analysis and risk assessment capabilities.
 

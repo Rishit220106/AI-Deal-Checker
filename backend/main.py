@@ -10,7 +10,7 @@ from datetime import datetime, timedelta
 import re
 
 app = FastAPI(
-    title="AI Deal Checker API",
+    title="DocMitra API",
     description="Backend service for AI-powered financial document analysis",
     version="1.0.0"
 )
@@ -470,7 +470,7 @@ ai_engine = AIValidationEngine()
 # API Endpoints
 @app.get("/")
 async def root():
-    return {"message": "AI Deal Checker API", "version": "1.0.0", "status": "active"}
+    return {"message": "DocMitra API", "version": "1.0.0", "status": "active"}
 
 @app.post("/upload")
 async def upload_document(file: UploadFile = File(...)):

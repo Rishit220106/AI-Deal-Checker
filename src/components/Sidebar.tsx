@@ -42,7 +42,7 @@ const Sidebar = () => {
             <Brain className="h-6 w-6 text-white" />
           </div>
           <div>
-            <h1 className="text-xl font-bold text-white">AI Deal Checker</h1>
+            <h1 className="text-xl font-bold text-white">DocMitra</h1>
             <p className="text-sm text-white/70">Risk Assessment Platform</p>
           </div>
         </div>

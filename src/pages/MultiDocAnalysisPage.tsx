@@ -128,7 +128,7 @@ const mockCompanyData: CompanyFrequency[] = [
 ];
 
 const MultiDocAnalysisPage = () => {
-  const [activeTab, setActiveTab] = useState<'extract' | 'heatmap'>('extract');
+  const [activeTab, setActiveTab] = useState<'extract' | 'heatmap' | 'summary'>('extract');
   const [selectedField, setSelectedField] = useState<string | null>(null);
   const [premiumModal, setPremiumModal] = useState<'scenario' | 'benchmark' | null>(null);
 
@@ -548,6 +548,7 @@ const MultiDocAnalysisPage = () => {
                 </div>
               </motion.div>
             )}
+            
           </AnimatePresence>
         </div>
       </div>

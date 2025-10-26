@@ -10,6 +10,8 @@ import SummaryPage from './pages/SummaryPage';
 import MultiDocAnalysisPage from './pages/MultiDocAnalysisPage';
 import AIChat from './components/AIChat';
 import { useLocation } from 'react-router-dom';
+import DealChecker from "./pages/DealChecker";
+
 
 const PageWrapper = ({ children }: { children: React.ReactNode }) => {
   const location = useLocation();
@@ -46,6 +48,7 @@ function AppContent() {
               <Route path="/upload" element={<UploadPage />} />
               <Route path="/extract" element={<ExtractionPage />} />
               <Route path="/validate" element={<ValidationPage />} />
+              <Route path="/dealchecker" element={<DealChecker/>} />
               <Route path="/summary" element={<SummaryPage />} />
               <Route path="/multi-doc-analysis" element={<MultiDocAnalysisPage />} />
             </Routes>

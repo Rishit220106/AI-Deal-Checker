@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Development server runner for AI Deal Checker Backend
+Development server runner for DocMitra Backend
 """
 
 import uvicorn
@@ -13,7 +13,7 @@ if __name__ == "__main__":
     port = int(os.getenv("PORT", 8000))
     reload = os.getenv("RELOAD", "true").lower() == "true"
     
-    print(f"🚀 Starting AI Deal Checker Backend API")
+    print(f"🚀 Starting DocMitra Backend API")
     print(f"📍 Server: http://{host}:{port}")
     print(f"📚 Docs: http://{host}:{port}/docs")
     print(f"🔄 Reload: {reload}")

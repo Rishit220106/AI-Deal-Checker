@@ -1,21 +1,18 @@
-import React from 'react';
 import { motion } from 'framer-motion';
 import { 
-  CheckCircle, 
-  AlertTriangle, 
-  Download, 
-  User, 
+  CheckCircle,
+  User,
   FileText,
   TrendingUp,
   Clock,
-  DollarSign
+  DollarSign,
+  AlertTriangle,
+  Lightbulb
 } from 'lucide-react';
+import { aiAnalysisJSON } from '../components/DocumentPreview';
 import ExportOptions from '../components/ExportOptions';
-import ComparisonMode from '../components/ComparisonMode';
 
 const SummaryPage = () => {
-  const [showComparison, setShowComparison] = React.useState(false);
-  
   const handleApprove = () => {
     alert('Deal approved and saved to system!');
   };
@@ -24,13 +21,7 @@ const SummaryPage = () => {
     alert('Flagged for human review');
   };
 
-  const handleDownload = () => {
-    alert('Downloading PDF report...');
-  };
-
-  if (showComparison) {
-    return <ComparisonMode />;
-  }
+  // handleDownload removed (not used)
 
   return (
     <div className="h-full p-6 overflow-y-auto">
@@ -49,24 +40,9 @@ const SummaryPage = () => {
           
           <div className="flex items-center space-x-4 mt-4">
             <button
-              onClick={() => setShowComparison(false)}
-              className={`px-4 py-2 rounded-lg transition-colors ${
-                !showComparison 
-                  ? 'bg-teal-500 text-white' 
-                  : 'bg-white/10 text-white/70 hover:bg-white/20'
-              }`}
+              className={`px-4 py-2 rounded-lg bg-teal-500 text-white`}
             >
               Summary View
-            </button>
-            <button
-              onClick={() => setShowComparison(true)}
-              className={`px-4 py-2 rounded-lg transition-colors ${
-                showComparison 
-                  ? 'bg-teal-500 text-white' 
-                  : 'bg-white/10 text-white/70 hover:bg-white/20'
-              }`}
-            >
-              Document Comparison
             </button>
           </div>
         </motion.div>
@@ -132,7 +108,7 @@ const SummaryPage = () => {
               transition={{ delay: 0.2 }}
               className="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-6 mb-6"
             >
-              <h2 className="text-xl font-semibold text-white mb-4 flex items-center space-x-3">
+              <h2 className="text-[25px] font-semibold text-white mb-4 flex items-center space-x-3">
                 <div className="p-2 bg-gradient-to-r from-teal-500 to-primary-500 rounded-lg">
                   <FileText className="h-5 w-5 text-white" />
                 </div>
@@ -140,45 +116,123 @@ const SummaryPage = () => {
               </h2>
 
               <div className="prose prose-invert max-w-none">
-                <p className="text-white/80 mb-4">
-                  Based on the comprehensive analysis of the deal document, our AI has identified several key areas 
-                  that require attention before proceeding with this transaction.
-                </p>
+                {aiAnalysisJSON?.AI_Deal_Analysis_Summary ? (
+                  (() => {
+                    const clauses = aiAnalysisJSON.AI_Deal_Analysis_Summary.Clauses || [];
+                    const critical = clauses.filter((c: any) => c.Status === 'Red Flag');
+                    const recommendations = clauses.filter((c: any) => c.Status === 'Yellow Flag');
+                    const positives = clauses.filter((c: any) => c.Status !== 'Red Flag' && c.Status !== 'Yellow Flag');
 
-                <div className="bg-red-500/10 border border-red-400/30 rounded-lg p-4 mb-4">
-                  <h3 className="text-red-300 font-semibold mb-2 flex items-center space-x-2">
-                    <AlertTriangle className="h-4 w-4" />
-                    <span>Critical Issues Identified</span>
-                  </h3>
-                  <ul className="text-white/70 space-y-1 text-sm">
-                    <li>• Missing interest rate specification could lead to disputes</li>
-                    <li>• Counterparty verification incomplete - requires manual review</li>
-                    <li>• Settlement terms may not align with standard market practices</li>
-                  </ul>
-                </div>
+                    return (
+                      <div className="relative rounded-2xl overflow-hidden bg-white/10 backdrop-blur-md border border-white/20 p-6">
+                        <p className="text-white/80 mb-4 text-[15px] md:text-[16px]">
+                          Based on the comprehensive analysis of the deal document, our AI has identified several key areas that require attention before proceeding with this transaction.
+                        </p>
 
-                <div className="bg-yellow-500/10 border border-yellow-400/30 rounded-lg p-4 mb-4">
-                  <h3 className="text-yellow-300 font-semibold mb-2">Recommendations</h3>
-                  <ul className="text-white/70 space-y-1 text-sm">
-                    <li>• Obtain interest rate confirmation from counterparty</li>
-                    <li>• Verify counterparty against updated sanctions databases</li>
-                    <li>• Consider adding additional collateral requirements</li>
-                    <li>• Review settlement date alignment with market holidays</li>
-                  </ul>
-                </div>
+                        <div className="flex flex-col gap-4 mt-4">
+                          {/* Critical Issues */}
+                          <div className="relative rounded-xl overflow-hidden border border-red-700/20 bg-[rgba(255,80,80,0.03)] p-6 hover:shadow transition-all">
+                            <div className="absolute left-4 top-4 bottom-4 w-1 rounded bg-red-400/80" />
+                            <div className="pl-6">
+                              <div className="flex items-center justify-between mb-3">
+                                <div className="flex items-center space-x-3">
+                                  <div className="w-8 h-8 rounded-md bg-red-500/10 flex items-center justify-center">
+                                    <AlertTriangle className="w-4 h-4 text-red-300" />
+                                  </div>
+                                  <div>
+                                    <div className="text-[16px] md:text-[18px] font-semibold text-red-100">Critical Issues Identified</div>
+                                    <div className="text-[16px] md:text-[16px] text-white/60">These items need attention</div>
+                                  </div>
+                                </div>
+                                <div className="text-red-300 text-[16px] font-semibold">{critical.length}</div>
+                              </div>
 
-                <div className="bg-green-500/10 border border-green-400/30 rounded-lg p-4">
-                  <h3 className="text-green-300 font-semibold mb-2 flex items-center space-x-2">
-                    <CheckCircle className="h-4 w-4" />
-                    <span>Positive Indicators</span>
-                  </h3>
-                  <ul className="text-white/70 space-y-1 text-sm">
-                    <li>• Standard notional amount within acceptable range</li>
-                    <li>• Proper currency denomination and format</li>
-                    <li>• Date consistency across all fields</li>
-                    <li>• Government bond collateral adds security</li>
-                  </ul>
-                </div>
+                              {critical.length ? (
+                                <ul className="list-disc list-inside space-y-3 text-base text-white/90">
+                                  {critical.map((c: any, i: number) => (
+                                    <li key={i} className="">
+                                      <span className="font-semibold">{c.Name}</span>
+                                      {c.Comment ? <span className="text-white/70"> — {c.Comment}</span> : null}
+                                    </li>
+                                  ))}
+                                </ul>
+                              ) : (
+                                <div className="text-white/60 text-sm">No critical issues found.</div>
+                              )}
+                            </div>
+                          </div>
+
+                          {/* Recommendations */}
+                          <div className="relative rounded-xl overflow-hidden border border-yellow-500/20 bg-[rgba(255,200,20,0.03)] p-6 hover:shadow transition-all">
+                            <div className="absolute left-4 top-4 bottom-4 w-1 rounded bg-yellow-400/90" />
+                            <div className="pl-6">
+                              <div className="flex items-center justify-between mb-3">
+                                <div className="flex items-center space-x-3">
+                                  <div className="w-8 h-8 rounded-md bg-yellow-400/10 flex items-center justify-center">
+                                    <Lightbulb className="w-4 h-4 text-yellow-300" />
+                                  </div>
+                                  <div>
+                                    <div className="text-[16px] md:text-[18px] font-semibold text-yellow-100">Recommendations</div>
+                                    <div className="text-[16px] md:text-[16px] text-white/60">Suggested actions to mitigate risk</div>
+                                  </div>
+                                </div>
+                                <div className="text-yellow-300 text-[16px] font-semibold">{recommendations.length}</div>
+                              </div>
+
+                              {recommendations.length ? (
+                                <ul className="list-disc list-inside space-y-3 text-base text-white/90">
+                                  {recommendations.map((c: any, i: number) => (
+                                    <li key={i} className="">
+                                      <span className="font-semibold">{c.Name}</span>
+                                      {c.Comment ? <span className="text-white/70"> — {c.Comment}</span> : null}
+                                    </li>
+                                  ))}
+                                </ul>
+                              ) : (
+                                <div className="text-white/60 text-sm">No recommendations.</div>
+                              )}
+                            </div>
+                          </div>
+
+                          {/* Positive Indicators */}
+                          <div className="relative rounded-xl overflow-hidden border border-emerald-500/20 bg-[rgba(16,185,129,0.03)] p-6 hover:shadow transition-all">
+                            <div className="absolute left-4 top-4 bottom-4 w-1 rounded bg-emerald-400/80" />
+                            <div className="pl-6">
+                              <div className="flex items-center justify-between mb-2">
+                                <div className="flex items-center space-x-3">
+                                  <div className="w-8 h-8 rounded-md bg-emerald-400/10 flex items-center justify-center">
+                                    <CheckCircle className="w-4 h-4 text-emerald-300" />
+                                  </div>
+                                  <div>
+                                    <div className="text-[16px] md:text-[18px] font-semibold text-emerald-200">Positive Indicators</div>
+                                    <div className="text-[16px] md:text-[16px] text-white/60">What looks good in this deal</div>
+                                  </div>
+                                </div>
+                                <div className="text-emerald-400 text-[16px] font-semibold">{positives.length}</div>
+                              </div>
+
+                              {positives.length ? (
+                                <ul className="list-disc list-inside space-y-3 text-base text-white/90">
+                                  {positives.map((c: any, i: number) => (
+                                    <li key={i} className="">
+                                      <span className="font-semibold">{c.Name}</span>
+                                      {c.Comment ? <span className="text-white/70"> — {c.Comment}</span> : null}
+                                    </li>
+                                  ))}
+                                </ul>
+                              ) : (
+                                <div className="text-white/60 text-[18px]">No positive indicators found.</div>
+
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })()
+                ) : (
+                  <p className="text-white/70">AI summary not available.</p>
+                )}
               </div>
             </motion.div>
           </div>
@@ -216,60 +270,14 @@ const SummaryPage = () => {
                   <span>Request Human Review</span>
                 </motion.button>
               </div>
+
             </motion.div>
-            
-            {/* Export Options */}
-            <motion.div
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: 0.4 }}
-            >
+
+            {/* Export & Share */}
+            <div>
               <ExportOptions />
-            </motion.div>
+            </div>
 
-            {/* Risk Breakdown */}
-            <motion.div
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: 0.5 }}
-              className="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-6"
-            >
-              <h3 className="text-lg font-semibold text-white mb-4">
-                Risk Breakdown
-              </h3>
-              
-              <div className="space-y-3">
-                {[
-                  { category: 'Credit Risk', score: 65, color: 'text-yellow-400' },
-                  { category: 'Market Risk', score: 45, color: 'text-green-400' },
-                  { category: 'Operational Risk', score: 80, color: 'text-red-400' },
-                  { category: 'Compliance Risk', score: 75, color: 'text-red-400' },
-                ].map((risk, index) => (
-                  <div key={index} className="space-y-2">
-                    <div className="flex justify-between items-center">
-                      <span className="text-white/70 text-sm">{risk.category}</span>
-                      <span className={`font-semibold ${risk.color}`}>{risk.score}</span>
-                    </div>
-                    <div className="w-full bg-white/20 rounded-full h-2">
-                      <motion.div
-                        initial={{ width: 0 }}
-                        animate={{ width: `${risk.score}%` }}
-                        transition={{ delay: 0.5 + index * 0.1, duration: 0.8 }}
-                        className={`h-2 rounded-full ${
-                          risk.score <= 30 
-                            ? 'bg-green-400' 
-                            : risk.score <= 60 
-                            ? 'bg-yellow-400' 
-                            : 'bg-red-400'
-                        }`}
-                      />
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </motion.div>
-
-            {/* Document Info */}
             <motion.div
               initial={{ opacity: 0, x: 20 }}
               animate={{ opacity: 1, x: 0 }}

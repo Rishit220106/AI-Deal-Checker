@@ -2,51 +2,141 @@ import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { FileText, ZoomIn, ZoomOut, Download } from 'lucide-react';
 
-interface HighlightedText {
-  field: string;
-  text: string;
-  position: { top: number; left: number; width: number; height: number };
-  color: string;
-}
+// Term Sheet text and JSON exported so pages can import them
+const termSheetText = `Issuer: Gala Corporation
+Nature of the Offering: Brokered private placement of Common Shares (the “Offering”)
+Type of Security: Common Shares ("Common Shares")
+Offering Size: Up to $50,000,000
+Issue Price: $10.00 per Share (the "Issue Price")
+Commission: 6.0%
+Capitalization: Approximately $60,000,000. See Exhibit A.
+Dividends: The Common Shares shall carry a dividend of 5% per annum, payable quarterly, cumulative, and non-participating.
+Anti-Dilution: The Shares shall have weighted-average anti-dilution protection for share issuances at prices below the Issue Price, with standard exceptions for employee issuances.
+Use of Proceeds: Proceeds from the Offering shall be primarily used for general corporate purposes and working capital.
+Closing Conditions:
+  1. Completion of satisfactory due diligence.
+  2. Execution of definitive agreements required for the Offering.
+  3. Receipt of all corporate approvals and third-party consents.
+Additional Notes: Certain provisions, including "best efforts" obligations and discretion of the board on approvals, may lead to interpretation risk.`;
 
-const mockHighlights: HighlightedText[] = [
-  {
-    field: 'Counterparty',
-    text: 'ABC Bank Ltd.',
-    position: { top: 15, left: 20, width: 12, height: 2 },
-    color: 'bg-green-400/30 border-green-400'
-  },
-  {
-    field: 'Notional Amount',
-    text: '$100,000,000',
-    position: { top: 25, left: 45, width: 15, height: 2 },
-    color: 'bg-blue-400/30 border-blue-400'
-  },
-  {
-    field: 'Trade Date',
-    text: '2024-01-15',
-    position: { top: 35, left: 30, width: 10, height: 2 },
-    color: 'bg-teal-400/30 border-teal-400'
-  },
-  {
-    field: 'Missing Interest Rate',
-    text: '[MISSING]',
-    position: { top: 45, left: 25, width: 18, height: 2 },
-    color: 'bg-red-400/30 border-red-400'
+export const termSheetJSON = {
+  "TermSheet": {
+    "Issuer": "Gala Corporation",
+    "NatureOfOffering": "Brokered private placement of Common Shares (the \u201cOffering\u201d)",
+    "TypeOfSecurity": "Common Shares",
+    "OfferingSize": "Up to $50,000,000",
+    "IssuePrice": "$10.00 per Share",
+    "Commission": "6.0%",
+    "Capitalization": "Approximately $60,000,000. See Exhibit A.",
+    "Dividends": {
+      "Rate": "5% per annum",
+      "PaymentFrequency": "Quarterly",
+      "Type": "Cumulative and non-participating"
+    },
+    "AntiDilution": {
+      "Type": "Weighted-average protection",
+      "AppliesTo": "Share issuances below the Issue Price",
+      "Exceptions": "Standard exceptions for employee issuances"
+    },
+    "UseOfProceeds": "Proceeds from the Offering shall be primarily used for general corporate purposes and working capital.",
+    "ClosingConditions": [
+      "Completion of satisfactory due diligence.",
+      "Execution of definitive agreements required for the Offering.",
+      "Receipt of all corporate approvals and third-party consents."
+    ],
+    "AdditionalNotes": "Certain provisions, including \"best efforts\" obligations and discretion of the board on approvals, may lead to interpretation risk."
   }
-];
+};
+
+export const dealCheckerJSON = {
+  "DealCheckerRedFlags": [
+    {
+      "Clause": "Additional Notes",
+      "Title": "Best Efforts Obligation",
+      "Severity": "High",
+      "Issue": "The term 'best efforts' means the broker or issuer is not obligated to complete the full offering, only to attempt to do so.",
+      "Risk": "Uncertain capital raising; issuer may avoid liability if target funding is not achieved.",
+      "Recommendation": "Clarify or replace with a 'firm commitment' structure if guaranteed funding is expected."
+    },
+    {
+      "Clause": "Additional Notes",
+      "Title": "Board Discretion on Approvals",
+      "Severity": "Medium",
+      "Issue": "The board retains discretionary authority on approvals, allowing unilateral changes to certain terms.",
+      "Risk": "Reduces investor protection and allows issuer to modify or delay deal terms without investor consent.",
+      "Recommendation": "Define objective approval criteria or require investor consent for significant changes."
+    },
+    {
+      "Clause": "Anti-Dilution",
+      "Title": "Vague Employee Exception",
+      "Severity": "Medium",
+      "Issue": "The phrase 'standard exceptions for employee issuances' lacks definition.",
+      "Risk": "Issuer may issue large quantities of shares to employees below the Issue Price without triggering anti-dilution adjustment.",
+      "Recommendation": "Specify quantitative or percentage limits for employee issuance exceptions."
+    },
+    {
+      "Clause": "Dividends",
+      "Title": "Non-Participating Dividends",
+      "Severity": "Low",
+      "Issue": "Dividends are cumulative but non-participating, limiting investor upside during profitable exits.",
+      "Risk": "Investors may not benefit from excess returns beyond fixed dividends.",
+      "Recommendation": "Consider a participating dividend structure for enhanced investor upside potential."
+    },
+    {
+      "Clause": "Use of Proceeds",
+      "Title": "Broad Use Description",
+      "Severity": "Low",
+      "Issue": "Use of proceeds described only as 'general corporate purposes and working capital'.",
+      "Risk": "Funds could be allocated to non-core or low-priority activities.",
+      "Recommendation": "Provide a specific allocation breakdown (e.g., percentage for R&D, expansion, or debt repayment)."
+    }
+  ],
+  "Summary": {
+    "HighSeverityCount": 1,
+    "MediumSeverityCount": 2,
+    "LowSeverityCount": 2,
+    "OverallRiskLevel": "Moderate",
+    "GeneralComment": "While most clauses are standard for a private placement, the 'best efforts' clause and undefined board discretion pose notable investor protection risks. Clarification and specific thresholds can significantly reduce deal uncertainty."
+  }
+};
+
+export const aiAnalysisJSON = {
+  AI_Deal_Analysis_Summary: {
+    OverallRiskLevel: 'Moderate',
+    SummaryCount: {
+      Approved: 0,
+      YellowFlags: 2,
+      RedFlags: 1
+    },
+    Clauses: [
+      {
+        Name: 'Best Efforts Obligation',
+        Status: 'Red Flag',
+        Comment: 'The term "best efforts" means the broker or issuer is not obligated to complete the full offering; this presents execution risk.'
+      },
+      {
+        Name: 'Board Discretion on Approvals',
+        Status: 'Yellow Flag',
+        Comment: 'Board retains discretion on approvals which may allow unilateral term changes.'
+      },
+      {
+        Name: 'Vague Employee Exception (Anti-Dilution)',
+        Status: 'Yellow Flag',
+        Comment: 'Employee issuance exceptions are undefined and could be abused to dilute investors.'
+      }
+    ]
+  }
+};
 
 interface DocumentPreviewProps {
   documentName?: string;
-  onHighlightHover?: (field: string | null) => void;
 }
 
-const DocumentPreview: React.FC<DocumentPreviewProps> = ({ 
-  documentName = "deal-contract-2024.pdf",
-  onHighlightHover 
+const DocumentPreview: React.FC<DocumentPreviewProps> = ({
+  documentName = "Term Sheet - Gala Corporation",
 }) => {
   const [zoom, setZoom] = useState(100);
-  const [selectedHighlight, setSelectedHighlight] = useState<string | null>(null);
+  const [viewMode, setViewMode] = useState<'text' | 'json'>('text');
 
   const handleZoomIn = () => setZoom(prev => Math.min(prev + 25, 200));
   const handleZoomOut = () => setZoom(prev => Math.max(prev - 25, 50));
@@ -58,7 +148,7 @@ const DocumentPreview: React.FC<DocumentPreviewProps> = ({
       className="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl overflow-hidden h-full"
     >
       {/* Header */}
-      <div className="p-4 border-b border-white/10 flex items-center justify-between">
+        <div className="p-4 border-b border-white/10 flex items-center justify-between">
         <div className="flex items-center space-x-3">
           <FileText className="h-5 w-5 text-teal-400" />
           <span className="text-white font-medium">{documentName}</span>
@@ -83,6 +173,19 @@ const DocumentPreview: React.FC<DocumentPreviewProps> = ({
           <button className="p-2 bg-white/10 hover:bg-white/20 rounded-lg transition-colors">
             <Download className="h-4 w-4 text-white" />
           </button>
+          <div className="border-l border-white/10 h-6 ml-2"></div>
+          <button
+            onClick={() => setViewMode('text')}
+            className={`px-3 py-1 rounded-lg text-sm transition-colors ${viewMode === 'text' ? 'bg-white/20' : 'bg-white/10 hover:bg-white/20'}`}
+          >
+            Text
+          </button>
+          <button
+            onClick={() => setViewMode('json')}
+            className={`px-3 py-1 rounded-lg text-sm transition-colors ${viewMode === 'json' ? 'bg-white/20' : 'bg-white/10 hover:bg-white/20'}`}
+          >
+            JSON
+          </button>
         </div>
       </div>
 
@@ -97,94 +200,28 @@ const DocumentPreview: React.FC<DocumentPreviewProps> = ({
             transformOrigin: 'top center'
           }}
         >
-          {/* Mock Document Content */}
+          {/* Term Sheet Content */}
           <div className="p-8 text-gray-800 text-sm leading-relaxed">
-            <div className="text-center mb-8">
-              <h1 className="text-2xl font-bold mb-2">DERIVATIVE TRANSACTION CONFIRMATION</h1>
-              <p className="text-gray-600">Trade Reference: DTC-2024-001</p>
-            </div>
-
-            <div className="space-y-4">
-              <p>
-                This confirms the terms of the derivative transaction entered into between 
-                <span className="font-semibold"> ABC Bank Ltd.</span> and XYZ Corporation on 
-                <span className="font-semibold"> January 15, 2024</span>.
-              </p>
-
-              <div className="grid grid-cols-2 gap-4 my-6">
-                <div>
-                  <h3 className="font-semibold mb-2">Transaction Details:</h3>
-                  <p>Notional Amount: <span className="font-semibold">$100,000,000</span></p>
-                  <p>Currency: USD</p>
-                  <p>Trade Date: <span className="font-semibold">2024-01-15</span></p>
-                  <p>Maturity Date: 2025-01-15</p>
-                </div>
-                <div>
-                  <h3 className="font-semibold mb-2">Settlement:</h3>
-                  <p>Settlement Date: 2024-01-17</p>
-                  <p>Collateral: Government Bonds</p>
-                  <p className="text-red-600">Interest Rate: [TO BE CONFIRMED]</p>
-                </div>
+            {viewMode === 'text' ? (
+              <div className="space-y-3">
+                {termSheetText.split('\n').map((line, idx) => (
+                  <p key={idx} className="text-gray-800">
+                    {line}
+                  </p>
+                ))}
               </div>
-
-              <p className="text-sm text-gray-600 mt-8">
-                This confirmation is subject to the terms and conditions of the ISDA Master Agreement 
-                dated as of [DATE] between the parties.
-              </p>
-            </div>
+            ) : (
+              <pre className="text-xs bg-gray-100 p-4 rounded overflow-auto">
+                {JSON.stringify(termSheetJSON, null, 2)}
+              </pre>
+            )}
           </div>
 
-          {/* Highlights Overlay */}
-          {mockHighlights.map((highlight, index) => (
-            <motion.div
-              key={index}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: index * 0.2 }}
-              className={`absolute border-2 rounded cursor-pointer transition-all duration-200 ${highlight.color} ${
-                selectedHighlight === highlight.field ? 'opacity-80 scale-105' : 'opacity-60 hover:opacity-80'
-              }`}
-              style={{
-                top: `${highlight.position.top}%`,
-                left: `${highlight.position.left}%`,
-                width: `${highlight.position.width}%`,
-                height: `${highlight.position.height}%`,
-              }}
-              onClick={() => setSelectedHighlight(
-                selectedHighlight === highlight.field ? null : highlight.field
-              )}
-              onMouseEnter={() => onHighlightHover?.(highlight.field)}
-              onMouseLeave={() => onHighlightHover?.(null)}
-            >
-              {selectedHighlight === highlight.field && (
-                <div className="absolute -top-8 left-0 bg-gray-900 text-white text-xs px-2 py-1 rounded whitespace-nowrap z-10">
-                  {highlight.field}: {highlight.text}
-                </div>
-              )}
-            </motion.div>
-          ))}
+          {/* highlights intentionally removed */}
         </div>
       </div>
 
-      {/* Legend */}
-      <div className="p-4 border-t border-white/10">
-        <h4 className="text-white font-medium mb-2">Extracted Fields</h4>
-        <div className="flex flex-wrap gap-2">
-          {mockHighlights.map((highlight, index) => (
-            <button
-              key={index}
-              onClick={() => setSelectedHighlight(
-                selectedHighlight === highlight.field ? null : highlight.field
-              )}
-              className={`px-2 py-1 rounded text-xs border transition-all ${highlight.color} ${
-                selectedHighlight === highlight.field ? 'opacity-100' : 'opacity-70 hover:opacity-100'
-              }`}
-            >
-              {highlight.field}
-            </button>
-          ))}
-        </div>
-      </div>
+      {/* No legend: preview shows plain document content only */}
     </motion.div>
   );
 };
